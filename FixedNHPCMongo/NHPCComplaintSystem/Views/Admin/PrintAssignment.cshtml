@@ -1,0 +1,22 @@
+@model NHPCComplaintSystem.ViewModels.PrintAssignmentViewModel
+@{
+    Layout = "_Layout";
+}
+
+<div class="container mt-4">
+    <h2>Technician Assignment Slip</h2>
+    <hr />
+
+    <h4>Complaint Details</h4>
+    <p><strong>Title:</strong> @Model.Complaint.Title</p>
+    <p><strong>Description:</strong> @Model.Complaint.Description</p>
+    <p><strong>Department:</strong> @Model.Complaint.Department</p>
+    <p><strong>Status:</strong> @Model.Complaint.Status</p>
+
+    <h4>Technician Details</h4>
+    <p><strong>Name:</strong> @Model.Technician.Name</p>
+    <p><strong>Department:</strong> @Model.Technician.Department</p>
+
+    <button class="btn btn-primary" onclick="window.print()">Print</button>
+    <a href="@Url.Action("Dashboard", "Admin", new { department = Model.Complaint.Department })" class="btn btn-secondary">Back to Dashboard</a>
+</div>

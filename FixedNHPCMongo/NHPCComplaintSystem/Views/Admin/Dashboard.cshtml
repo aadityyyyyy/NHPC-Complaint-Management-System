@@ -1,0 +1,98 @@
+@model List<NHPCComplaintSystem.Models.Complaint>
+
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Admin Dashboard";
+
+    var departments = ViewBag.Departments as string[] ?? new string[0];
+    var selectedDepartment = ViewBag.SelectedDepartment as string ?? "Electrical";
+    var technicians = ViewBag.Technicians as List<SelectListItem> ?? new List<SelectListItem>();
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-primary">Admin Dashboard</h2>
+        <a class="btn btn-outline-danger" href="/Account/Logout">Logout</a>
+    </div>
+
+    <div class="card h-100 shadow-sm animate__animated animate__fadeIn">
+
+
+    <!-- Department Tabs -->
+    <ul class="nav nav-pills mb-4">
+        @foreach (var dept in departments)
+        {
+            <li class="nav-item">
+                <a class="nav-link @(dept == selectedDepartment ? "active" : "")"
+                   href="@Url.Action("Dashboard", "Admin", new { department = dept })">
+                    @dept
+                </a>
+            </li>
+        }
+    </ul>
+
+    <!-- Error Message -->
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger mt-3">@TempData["Error"]</div>
+    }
+
+    <!-- Complaints Grid -->
+    @if (Model != null && Model.Count > 0)
+    {
+        <div class="row g-4">
+            @foreach (var complaint in Model)
+            {
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-lg rounded-4 h-100">
+                        <div class="card-body p-4">
+                            <h5 class="card-title fw-semibold text-dark">@complaint.Title</h5>
+                            <p class="card-text mt-2">
+                                <strong>Status:</strong>
+                                <span class="badge 
+                                    @(complaint.Status == "Completed" ? "bg-success" :
+                                      complaint.Status == "In Progress" ? "bg-warning text-dark" : "bg-info text-dark")">
+                                    @complaint.Status
+                                </span>
+                                <br />
+                                <strong>Department:</strong> @complaint.Department
+                            </p>
+
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <a class="btn btn-primary btn-sm" href="/Admin/Details/@complaint.Id">View</a>
+
+                                @if (complaint.Status == "Pending")
+                                {
+                                    <form method="post" action="@Url.Action("AssignTechnician", "Admin")" class="d-flex align-items-center">
+                                        <input type="hidden" name="complaintId" value="@complaint.Id" />
+                                        <input type="hidden" name="department" value="@selectedDepartment" />
+
+                                        <select name="technicianId" class="form-select form-select-sm me-2" required>
+                                            <option value="">-- Technician --</option>
+                                            @foreach (var tech in technicians)
+                                            {
+                                                <option value="@tech.Value">@tech.Text</option>
+                                            }
+                                        </select>
+
+                                        <button type="submit" class="btn btn-success btn-sm">Assign</button>
+                                    </form>
+                                }
+                                else if (complaint.Status == "In Progress")
+                                {
+                                    <span class="badge bg-warning text-dark">Technician Assigned</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-secondary mt-4 text-center p-4 rounded-4 shadow-sm">
+            No complaints found in this department.
+        </div>
+    }
+</div>

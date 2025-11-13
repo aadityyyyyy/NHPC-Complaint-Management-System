@@ -1,0 +1,73 @@
+@model List<NHPCComplaintSystem.Models.Complaint>
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "User Dashboard";
+
+    var departments = ViewBag.Departments as List<string> ?? new List<string>();
+    var selectedDepartment = ViewBag.SelectedDepartment as string ?? "All";
+}
+
+<h2 class="mb-4">User Dashboard</h2>
+
+<div class="mb-3 d-flex justify-content-between align-items-center">
+    <div>
+        <a class="btn btn-success me-2" href="/User/CreateComplaint">New Complaint</a>
+    </div>
+
+    <div>
+        <ul class="nav nav-tabs d-inline-flex">
+            <li class="nav-item">
+                <a class="nav-link @(selectedDepartment == "All" ? "active" : "")"
+                   href="@Url.Action("Dashboard", "User", new { department = "All" })">All</a>
+            </li>
+            @foreach (var dept in departments)
+            {
+                <li class="nav-item">
+                    <a class="nav-link @(dept == selectedDepartment ? "active" : "")"
+                       href="@Url.Action("Dashboard", "User", new { department = dept })">
+                        @dept
+                    </a>
+                </li>
+            }
+        </ul>
+        <a class="btn btn-danger ms-3" href="/Account/Logout">Logout</a>
+    </div>
+</div>
+
+@if (Model != null && Model.Count > 0)
+{
+    <div class="row g-3 mt-3">
+        @foreach (var c in Model)
+        {
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title">@c.Title</h5>
+                        <p class="card-text">
+                            <strong>Status:</strong>
+                            <span class="badge @(c.Status == "Completed" ? "bg-success" : c.Status == "In Progress" ? "bg-warning text-dark" : "bg-info text-dark")">
+                                @c.Status
+                            </span>
+                            <br />
+                            <strong>Department:</strong> @c.Department
+                        </p>
+                        <div class="d-flex justify-content-between">
+                            <a class="btn btn-primary btn-sm" href="/User/Details/@c.Id">View</a>
+                            @if(c.Status == "Completed")
+                            {
+                                <a class="btn btn-success btn-sm" href="/User/Feedback?complaintId=@c.Id">Give Feedback</a>
+                            }
+                        </div>
+                    </div>
+                    <div class="card-footer @(c.Status == "Pending" ? "text-warning" : c.Status == "In Progress" ? "text-info" : "text-success")">
+                        @c.Status
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="alert alert-secondary mt-3">No complaints in this department.</div>
+}

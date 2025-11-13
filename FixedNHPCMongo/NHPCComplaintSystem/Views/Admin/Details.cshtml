@@ -1,0 +1,22 @@
+@model NHPCComplaintSystem.Models.Complaint
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Complaint Details";
+    var technician = ViewBag.Technician as NHPCComplaintSystem.Models.Technician;
+}
+
+<h2>Complaint Details</h2>
+<div class="card p-3 mt-3 shadow-sm">
+    <p><strong>Title:</strong> @Model.Title</p>
+    <p><strong>Description:</strong> @Model.Description</p>
+    <p><strong>Status:</strong> @Model.Status</p>
+    <p><strong>Department:</strong> @Model.Department</p>
+    <p><strong>Created At:</strong> @Model.CreatedAt.ToLocalTime()</p>
+
+    @if (technician != null)
+    {
+        <p><strong>Assigned Technician:</strong> @technician.Name</p>
+    }
+
+    <a href="@Url.Action("Dashboard", "Admin", new { department = Model.Department })" class="btn btn-secondary mt-2">Back to Dashboard</a>
+</div>

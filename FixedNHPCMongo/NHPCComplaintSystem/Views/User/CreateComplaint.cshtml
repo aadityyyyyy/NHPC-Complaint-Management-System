@@ -1,0 +1,39 @@
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Submit New Complaint";
+}
+
+<h2 class="mb-4">Submit New Complaint</h2>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<form asp-action="CreateComplaint" method="post">
+    <div class="mb-3">
+        <label for="title" class="form-label">Title</label>
+        <input type="text" class="form-control" id="title" name="title" required />
+    </div>
+
+    <div class="mb-3">
+        <label for="description" class="form-label">Description</label>
+        <textarea class="form-control" id="description" name="description" rows="4" required></textarea>
+    </div>
+
+    <div class="mb-3">
+    <label for="department" class="form-label">Department</label>
+    <select class="form-select" id="department" name="department" required>
+        <option value="">-- Select Department --</option>
+        <option value="Electrical" @(ViewBag.SelectedDepartment == "Electrical" ? "selected" : "")>Electrical</option>
+        <option value="Civil" @(ViewBag.SelectedDepartment == "Civil" ? "selected" : "")>Civil</option>
+        <option value="HR" @(ViewBag.SelectedDepartment == "HR" ? "selected" : "")>HR</option>
+        <option value="Finance" @(ViewBag.SelectedDepartment == "Finance" ? "selected" : "")>Finance</option>
+    </select>
+</div>
+
+
+
+    <button type="submit" class="btn btn-success">Submit Complaint</button>
+    <a href="@Url.Action("Dashboard", "User")" class="btn btn-secondary ms-2">Cancel</a>
+</form>

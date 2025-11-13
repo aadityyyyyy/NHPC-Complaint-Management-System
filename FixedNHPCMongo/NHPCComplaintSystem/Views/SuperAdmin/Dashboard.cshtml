@@ -1,0 +1,65 @@
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "SuperAdmin Dashboard";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary">SuperAdmin Dashboard</h2>
+        <a class="btn btn-danger" href="/Account/Logout">Logout</a>
+    </div>
+
+    <div class="row text-center mb-4">
+        <div class="col-md-3">
+            <div class="card shadow-sm p-3 border-primary">
+                <h5>Total Users</h5>
+                <h3 class="text-primary">@ViewBag.TotalUsers</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm p-3 border-success">
+                <h5>Total Admins</h5>
+                <h3 class="text-success">@ViewBag.TotalAdmins</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm p-3 border-info">
+                <h5>Total Complaints</h5>
+                <h3 class="text-info">@ViewBag.TotalComplaints</h3>
+            </div>
+        </div>
+    </div>
+
+    <h4 class="text-secondary mb-3">Pending Admin Approvals</h4>
+    @if (ViewBag.PendingAdmins.Count > 0)
+    {
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var admin in ViewBag.PendingAdmins)
+                {
+                    <tr>
+                        <td>@admin.Username</td>
+                        <td>@admin.Email</td>
+                        <td>
+                            <form asp-action="ApproveAdmin" method="post">
+                                <input type="hidden" name="id" value="@admin.Id" />
+                                <button class="btn btn-success btn-sm">Approve</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="alert alert-secondary">No pending admins for approval.</div>
+    }
+</div>
